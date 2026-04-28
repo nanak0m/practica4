@@ -1,0 +1,100 @@
+/*Para los productos*/
+        .product-image {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f8f8; /* opcional, se ve más pro */
+    }
+
+    .product-image img {
+    position: absolute;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* 🔥 CLAVE */
+    transition: opacity 0.5s ease;
+    }
+
+    .product-image img.back {
+    opacity: 0; /* oculta la segunda imagen */
+    }
+
+    .product-image:hover img.front {
+    opacity: 0; /* al pasar el mouse, oculta la primera */
+    }
+
+    .product-image:hover img.back {
+    opacity: 1; /* al pasar el mouse, muestra la segunda */
+    }
+
+    .card {
+    border-radius: 10px;
+    overflow: hidden;
+    }
+
+    .card-body h6 {
+    font-size: 14px;
+    color: gray;
+    margin-bottom: 4px;
+    }
+
+    .card-body h5 {
+    min-height: 48px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    }
+
+    .card-body p {
+    margin-top: 5px;
+    }
+
+    .precio-container {
+    min-height: 55px;
+    }
+
+    .precio-normal {
+    font-weight: 500;
+    }
+
+    .precio-original {
+    text-decoration: line-through;
+    color: gray;
+    margin-right: 5px;
+    }
+
+    .precio-descuento {
+    color: red;
+    font-weight: bold;
+    }
+
+    .descuento {
+    color: red;
+    font-size: 14px;
+    }
+
+    .btn-agrcarrito {
+    background-color: white;
+    border: 2px solid black;
+    }
+
+    .btn-agrcarrito:hover {
+    background-color: lightblue;
+    color: black;
+    }
+
+    .btn-azulito {
+    background-color: lightblue;
+    color: black;
+    }
+    
+    .btn-azulito:hover {
+    background-color: white;
+    border: 2px solid black;
+    }
+
+    

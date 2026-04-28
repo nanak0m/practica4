@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stylish | Carrito</title>
+
+    <link rel="icon" type="image/gif" href="https://i.pinimg.com/originals/8f/2e/ee/8f2eee4f9a33e3e776fc00f4ac4452d8.gif">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tus estilos -->
+    <link rel="stylesheet" href="style.css">
+  </head>
+
+  <body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-light bg-light">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="index.html">
+          <i class="fa-solid fa-arrow-left"></i> Volver a Bolsos
+        </a>
+      </div>
+    </nav>
+
+    <div class="container my-5">
+
+      <h3 class="text-center mb-4">Resumen de compra</h3>
+
+      <!-- Lista -->
+      <div id="listaCarrito"></div>
+
+      <!-- Total -->
+      <div class="card p-4 mt-4 shadow-sm">
+        <div class="d-flex justify-content-between">
+          <h5>Total de compra:</h5>
+          <h5 id="total"></h5>
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+          <button onclick="vaciarCarrito()" class="btn btn-danger me-2">
+            Cancelar
+          </button>
+          <button class="btn btn-success">
+            Pagar
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/shopping-cart.js"></script>
+
+    <script>
+    let cambios = {};
+
+    function formatearPrecio(num) {
+      return num.toLocaleString("es-MX", {
+        style: "currency",
+        currency: "MXN"
+      });
+    }
+
+    function renderCarrito() {
+      let carrito = obtenerCarrito();
+      let cont = document.getElementById("listaCarrito");
+
+      cont.innerHTML = "";
+      let total = 0;
+
+      if (carrito.length === 0) {
+        cont.innerHTML = `
+          <p class="text-center text-muted">Tu carrito está vacío 🛒</p>
+        `;
+        document.getElementById("total").innerText = "$0.00";
+        return;
+      }
+
+      carrito.forEach(p => {
+
+        let cantidadActual = cambios[p.id] ?? p.cantidad;
+        let editando = cambios[p.id] !== undefined;
+
+        let subtotal = p.precio * cantidadActual;
+        total += subtotal;
+
+        cont.innerHTML += `
+          <div class="card p-3 mb-4 shadow-sm">
+            <div class="d-flex align-items-center">
+
+              <!-- Imagen -->
+              <div class="me-4">
+                <img src="${p.imagenFront}" class="img-fluid rounded" width="120">
+              </div>
+
+              <!-- Info -->
+              <div class="flex-grow-1">
+                <h5>${p.marca} - ${p.nombre}</h5>
+                <p class="mb-1">Precio: ${formatearPrecio(p.precio)}</p>
+
+                <!-- + o - -->
+                <div class="d-flex align-items-center mt-2">
+                  <button onclick="editarCantidad(${p.id}, -1)" class="btn btn-danger btn-sm me-2">-</button>
+
+                  <span>${cantidadActual}</span>
+
+                  <button onclick="editarCantidad(${p.id}, 1)" class="btn btn-success btn-sm ms-2">+</button>
+                </div>
+
+                <!-- Guardar o Cancelar -->
+                ${editando ? `
+                  <div class="mt-2">
+                    <button onclick="guardarCambios(${p.id})" class="btn btn-azulito btn-sm me-2">
+                      Guardar
+                    </button>
+
+                    <button onclick="cancelarCambios(${p.id})" class="btn btn-secondary btn-sm">
+                      Cancelar
+                    </button>
+                  </div>
+                ` : ""}
+
+                <!-- Eliminar -->
+                <button onclick="eliminar(${p.id})" class="btn btn-outline-dark btn-sm mt-2">
+                  Eliminar
+                </button>
+              </div>
+
+              <!-- Total -->
+              <div class="text-end">
+                <h6>Total</h6>
+                <p>${formatearPrecio(subtotal)}</p>
+              </div>
+
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById("total").innerText = formatearPrecio(total);
+    }
+
+    function editarCantidad(id, cambio) {
+      let carrito = obtenerCarrito();
+      let p = carrito.find(x => x.id === id);
+
+      let actual = cambios[id] ?? p.cantidad;
+
+      actual += cambio;
+
+      if (actual < 1) actual = 1;
+
+      cambios[id] = actual;
+
+      renderCarrito();
+    }
+
+    function guardarCambios(id) {
+      let carrito = obtenerCarrito();
+      let p = carrito.find(x => x.id === id);
+
+      p.cantidad = cambios[id];
+
+      delete cambios[id];
+
+      guardarCarrito(carrito);
+      renderCarrito();
+    }
+
+    function cancelarCambios(id) {
+      delete cambios[id];
+      renderCarrito();
+    }
+
+    function eliminar(id) {
+      let carrito = obtenerCarrito().filter(p => p.id !== id);
+      guardarCarrito(carrito);
+      renderCarrito();
+    }
+
+    function vaciarCarrito() {
+      localStorage.removeItem("carrito");
+      renderCarrito();
+    }
+
+
+    renderCarrito();
+    </script>
+
+  </body>
+</html>
